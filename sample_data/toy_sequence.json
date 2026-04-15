@@ -1,0 +1,160 @@
+{
+  "camera_id": "cam_demo",
+  "fps": 10.0,
+  "zones": [
+    {
+      "zone_id": "exit",
+      "zone_type": "exit",
+      "risk_bias": 0.9,
+      "polygon": [[0.8, 0.0], [1.0, 0.0], [1.0, 1.0], [0.8, 1.0]]
+    },
+    {
+      "zone_id": "waiting",
+      "zone_type": "waiting",
+      "risk_bias": 0.2,
+      "polygon": [[0.0, 0.0], [0.2, 0.0], [0.2, 1.0], [0.0, 1.0]]
+    }
+  ],
+  "frames": [
+    {
+      "frame_index": 0,
+      "people": [
+        { "track_id": 1, "bbox": [0.12, 0.20, 0.20, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.21, 0.48, 0.28, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [],
+        "owner_pairs": [{ "person_track_id": 1, "object_track_id": 101 }],
+        "risk_scores": { "101": 0.10 }
+      }
+    },
+    {
+      "frame_index": 1,
+      "people": [
+        { "track_id": 1, "bbox": [0.14, 0.20, 0.22, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.22, 0.48, 0.29, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [],
+        "owner_pairs": [{ "person_track_id": 1, "object_track_id": 101 }],
+        "risk_scores": { "101": 0.10 }
+      }
+    },
+    {
+      "frame_index": 2,
+      "people": [
+        { "track_id": 1, "bbox": [0.18, 0.20, 0.26, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.24, 0.48, 0.31, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [],
+        "owner_pairs": [{ "person_track_id": 1, "object_track_id": 101 }],
+        "risk_scores": { "101": 0.12 }
+      }
+    },
+    {
+      "frame_index": 3,
+      "people": [
+        { "track_id": 1, "bbox": [0.28, 0.20, 0.36, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.25, 0.48, 0.32, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [],
+        "owner_pairs": [{ "person_track_id": 1, "object_track_id": 101 }],
+        "risk_scores": { "101": 0.15 }
+      }
+    },
+    {
+      "frame_index": 4,
+      "people": [
+        { "track_id": 1, "bbox": [0.40, 0.20, 0.48, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.26, 0.48, 0.33, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [101],
+        "owner_pairs": [],
+        "risk_scores": { "101": 0.70 }
+      }
+    },
+    {
+      "frame_index": 5,
+      "people": [
+        { "track_id": 1, "bbox": [0.54, 0.20, 0.62, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.27, 0.48, 0.34, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [101],
+        "owner_pairs": [],
+        "risk_scores": { "101": 0.82 }
+      }
+    },
+    {
+      "frame_index": 6,
+      "people": [
+        { "track_id": 1, "bbox": [0.68, 0.20, 0.76, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.28, 0.48, 0.35, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [101],
+        "owner_pairs": [],
+        "risk_scores": { "101": 0.88 }
+      }
+    },
+    {
+      "frame_index": 7,
+      "people": [
+        { "track_id": 1, "bbox": [0.82, 0.20, 0.90, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.29, 0.48, 0.36, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [101],
+        "owner_pairs": [],
+        "risk_scores": { "101": 0.92 }
+      }
+    },
+    {
+      "frame_index": 8,
+      "people": [
+        { "track_id": 1, "bbox": [0.90, 0.20, 0.98, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.30, 0.48, 0.37, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [101],
+        "owner_pairs": [],
+        "risk_scores": { "101": 0.95 }
+      }
+    },
+    {
+      "frame_index": 9,
+      "people": [
+        { "track_id": 1, "bbox": [0.95, 0.20, 1.00, 0.55], "confidence": 0.99, "embedding": [0.1, 0.2, 0.3, 0.4] }
+      ],
+      "objects": [
+        { "track_id": 101, "bbox": [0.31, 0.48, 0.38, 0.58], "confidence": 0.98, "class_name": "bag" }
+      ],
+      "labels": {
+        "unattended_object_ids": [101],
+        "owner_pairs": [],
+        "risk_scores": { "101": 0.97 }
+      }
+    }
+  ]
+}
