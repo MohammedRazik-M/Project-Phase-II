@@ -91,8 +91,14 @@ class IntentGNN(nn.Module):
     def forward(self, batch: GraphBatch) -> Dict[str, torch.Tensor]:
         node_embeddings = self.encode_nodes(batch)
 
-        object_embeddings = node_embeddings[batch.object_node_indices]
-        unattended_logits = self.object_classifier(object_embeddings).squeeze(-1)
+        if batch.object_node_indices.numel() > 0:
+            object_embeddings = node_embeddings[batch.object_node_indices]
+            unattended_logits = self.object_classifier(object_embeddings).squeeze(-1)
+            risk_logits = self.risk_head(torch.cat([object_embeddings, batch.risk_zone_features], dim=-1)).squeeze(-1)
+        else:
+            object_embeddings = node_embeddings.new_zeros((0, self.config.hidden_dim))
+            unattended_logits = node_embeddings.new_zeros((0,))
+            risk_logits = node_embeddings.new_zeros((0,))
 
         if batch.owner_pair_indices.numel() > 0:
             person_emb = node_embeddings[batch.owner_pair_indices[:, 0]]
@@ -102,8 +108,6 @@ class IntentGNN(nn.Module):
             ).squeeze(-1)
         else:
             owner_logits = torch.zeros(0, device=node_embeddings.device)
-
-        risk_logits = self.risk_head(torch.cat([object_embeddings, batch.risk_zone_features], dim=-1)).squeeze(-1)
 
         return {
             "node_embeddings": node_embeddings,

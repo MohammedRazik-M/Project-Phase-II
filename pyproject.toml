@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "intent-gnn"
 version = "0.1.0"
 description = "Intent-aware spatio-temporal graph pipeline for unattended object and owner identification"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.10,<3.15"
 dependencies = [
     "torch>=2.2.0",
     "numpy>=1.26.0",

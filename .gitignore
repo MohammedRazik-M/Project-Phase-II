@@ -43,6 +43,11 @@ report_outputs/
 generated_sequence.json
 video_predictions.json
 extracted_sequence.json
+aboda_predictions.json
+aboda_sequences/
+aboda_video1.json
+aboda_video1_full.json
+aboda_video1_predictions.json
 verify_model.pt
 demo_model.pt
 toy_model.pt
@@ -59,6 +64,17 @@ test_page61.txt
 *.mov
 *.mkv
 *.jsonl
+
+# Keep bundled ABODA videos tracked
+!ABODA/
+!ABODA/*.avi
+!ABODA/README.md
+
+# Legacy local dataset and temp folders
+i-LIDS-VID/
+ilids_json/
+tmp_ilids_json/
+tmp_ilids_test/
 
 # Keep sample data tracked
 !sample_data/

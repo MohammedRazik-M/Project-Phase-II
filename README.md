@@ -1,77 +1,58 @@
-# Intent-GNN Video Surveillance Pipeline
+# Intent-GNN
 
-1. Read raw CCTV video.
-2. Detect and track people and objects.
-3. Convert the video into the project sequence JSON format.
-4. Build temporal interaction features and a spatio-temporal graph.
-5. Run Intent-GNN to predict unattended-object status and risk.
-6. Apply post-processing such as re-attendance suppression.
+Intent-GNN is a surveillance project for unattended-object analysis. The pipeline takes video, extracts tracked people and objects, converts those observations into a sequence JSON format, builds a spatio-temporal graph, and predicts unattended status and event risk.
 
-## End-to-End Flow
+This repository includes a small toy sequence for quick checks and the public ABODA video set for dataset-level experiments.
 
-```text
-Raw CCTV video
-  -> video_to_sequence
-  -> tracked sequence JSON
-  -> graph_builder
-  -> Intent-GNN model
-  -> unattended probability / owner candidates / risk
-```
+## What Is In The Repository
 
-## Project Structure
-
-- `src/intent_gnn/video_pipeline.py`: raw-video detection, tracking, and sequence JSON export
-- `src/intent_gnn/video_to_sequence.py`: CLI to convert a video into the project JSON format
-- `src/intent_gnn/run_video_pipeline.py`: CLI to run raw video through the full pipeline
-- `src/intent_gnn/dataset.py`: JSON sequence reader
-- `src/intent_gnn/features.py`: temporal interaction features
-- `src/intent_gnn/graph_builder.py`: spatio-temporal graph creation
-- `src/intent_gnn/model.py`: edge-aware message passing network and prediction heads
+- `ABODA/`: public abandoned-object videos
+- `sample_data/`: toy JSON sample used for smoke tests
+- `src/intent_gnn/video_pipeline.py`: video ingestion, detection, and tracking
+- `src/intent_gnn/video_to_sequence.py`: convert one video into project JSON
+- `src/intent_gnn/run_video_pipeline.py`: convert one video and run inference
+- `src/intent_gnn/aboda.py`: convert or evaluate all videos in the ABODA folder
+- `src/intent_gnn/dataset.py`: load sequence JSON files
+- `src/intent_gnn/graph_builder.py`: build the spatio-temporal graph
+- `src/intent_gnn/model.py`: Intent-GNN model
 - `src/intent_gnn/train.py`: training entrypoint
-- `src/intent_gnn/infer.py`: sequence-JSON inference entrypoint
-- `sample_data/toy_sequence.json`: example sequence format
+- `src/intent_gnn/infer.py`: inference entrypoint
 
-## Installation
+## Environment
 
-Base install:
+Use Python `3.10` to `3.13` for video processing. Some environments do not yet provide OpenCV wheels for Python `3.14`.
+
+Install the project:
 
 ```bash
 python -m pip install -e .
 ```
 
-Recommended Python version for raw-video support:
-
-```text
-Python 3.10 to 3.13
-```
-
-Optional detector for better video ingestion:
+Optional but recommended:
 
 ```bash
 python -m pip install ultralytics
 ```
 
-Notes:
+If YOLO is not available, the preprocessing stage falls back to simple motion-based detection.
 
-- `opencv-python-headless` is now part of the base project because raw video ingestion depends on it.
-- On Python 3.14, OpenCV wheels may be unavailable in some environments. If video ingestion installation fails, use Python 3.10 to 3.13.
-- If `ultralytics` is installed, the video pipeline can use YOLO-based person and bag detection.
-- If `ultralytics` is not installed, the pipeline falls back to motion-based detection using background subtraction.
+## Core Data Format
 
-## Input Sequence JSON Format
+The graph pipeline works on sequence JSON files. Each file stores:
+
+- frame index
+- tracked people
+- tracked objects
+- optional labels
+- optional zones
+
+Example:
 
 ```json
 {
   "camera_id": "cam_01",
   "fps": 10.0,
-  "zones": [
-    {
-      "zone_id": "exit",
-      "zone_type": "exit",
-      "risk_bias": 0.9,
-      "polygon": [[0.8, 0.0], [1.0, 0.0], [1.0, 1.0], [0.8, 1.0]]
-    }
-  ],
+  "zones": [],
   "frames": [
     {
       "frame_index": 0,
@@ -101,37 +82,42 @@ Notes:
 }
 ```
 
-## Workflow 1: Train On Existing JSON Data
+This JSON format is the interface between preprocessing and graph reasoning.
+
+## Quick Start
+
+Train on the toy sample:
 
 ```bash
 python -m intent_gnn.train --data-dir sample_data --epochs 30 --checkpoint model.pt
 ```
 
-## Workflow 2: Infer On Existing JSON Data
+Run inference on the toy sample:
 
 ```bash
 python -m intent_gnn.infer --sequence sample_data/toy_sequence.json --checkpoint model.pt
 ```
 
-You can also save the prediction:
+Save inference output to disk:
 
 ```bash
 python -m intent_gnn.infer --sequence sample_data/toy_sequence.json --checkpoint model.pt --output-json prediction.json
 ```
 
-## Workflow 3: Convert Raw Video To Sequence JSON
+## Run The Pipeline On One Video
+
+Convert a single video to sequence JSON:
 
 ```bash
-python -m intent_gnn.video_to_sequence --video path/to/cctv.mp4 --output-json extracted_sequence.json
+python -m intent_gnn.video_to_sequence --video path/to/video.mp4 --output-json extracted_sequence.json
 ```
 
-Useful options:
+Common options:
 
 ```bash
 python -m intent_gnn.video_to_sequence ^
-  --video path/to/cctv.mp4 ^
+  --video path/to/video.mp4 ^
   --output-json extracted_sequence.json ^
-  --zones-json zones.json ^
   --detector auto ^
   --yolo-model yolov8n.pt ^
   --frame-stride 3
@@ -139,61 +125,52 @@ python -m intent_gnn.video_to_sequence ^
 
 Detector modes:
 
-- `auto`: use YOLO if available, otherwise motion detection
-- `yolo`: require Ultralytics YOLO
-- `motion`: use background subtraction only
+- `auto`
+- `yolo`
+- `motion`
 
-## Workflow 4: Run Raw Video End To End
+Convert and run inference in one step:
 
 ```bash
 python -m intent_gnn.run_video_pipeline ^
-  --video path/to/cctv.mp4 ^
+  --video path/to/video.mp4 ^
   --checkpoint model.pt ^
   --output-sequence generated_sequence.json ^
   --output-predictions video_predictions.json
 ```
 
-This will:
+## Run The Pipeline On ABODA
 
-1. read the video
-2. detect and track entities
-3. export the sequence JSON
-4. run Intent-GNN on the generated sequence
-5. print and save the final predictions
+Convert all bundled ABODA videos into sequence JSON:
 
-## Zone Configuration
-
-You can pass optional zones in a separate JSON file:
-
-```json
-[
-  {
-    "zone_id": "exit",
-    "zone_type": "exit",
-    "risk_bias": 0.9,
-    "polygon": [[0.8, 0.0], [1.0, 0.0], [1.0, 1.0], [0.8, 1.0]]
-  },
-  {
-    "zone_id": "waiting",
-    "zone_type": "waiting",
-    "risk_bias": 0.2,
-    "polygon": [[0.0, 0.0], [0.2, 0.0], [0.2, 1.0], [0.0, 1.0]]
-  }
-]
+```bash
+python -m intent_gnn.aboda convert --dataset-root ABODA --output-dir aboda_sequences
 ```
 
-## Practical Notes
+Convert all ABODA videos and run inference:
 
-- The best raw-video results come from installing `ultralytics` so the pipeline can detect `person`, `backpack`, `handbag`, and `suitcase`.
-- The motion fallback is useful for demonstrating the pipeline on generic CCTV footage, but it is less semantically accurate than YOLO.
-- The sequence JSON generated from video is unlabeled by default, which is fine for inference.
-- For training, you still need labeled JSON sequences with unattended labels, owner pairs, and optional risk scores.
+```bash
+python -m intent_gnn.aboda infer ^
+  --dataset-root ABODA ^
+  --checkpoint model.pt ^
+  --output-sequence-dir aboda_sequences ^
+  --output-predictions aboda_predictions.json
+```
 
-## Current Architecture Philosophy
+The batch command scans the `ABODA/` folder for video files, exports one JSON sequence per video, runs inference on each sequence, and writes the combined results to a single JSON file.
 
-- Keep the JSON format as the project contract between preprocessing and graph reasoning.
-- Allow multiple front ends to produce that JSON:
-  - manual annotation
-  - tracker export
-  - raw CCTV video preprocessing
-- Keep Intent-GNN independent from any one detector or tracker.
+## Zones
+
+If you want to use semantic zones such as exits or waiting areas, keep them in a separate JSON file and pass them into the video preprocessing step. Each zone entry should include:
+
+- `zone_id`
+- `zone_type`
+- `risk_bias`
+- `polygon`
+
+## Notes
+
+- The quality of the full pipeline depends on the detector and tracker.
+- YOLO gives better object-level results than the motion fallback.
+- The video preprocessing stage produces unlabeled sequences by default, which is enough for inference.
+- Training still requires labeled sequence JSON files with unattended-object and ownership targets.
